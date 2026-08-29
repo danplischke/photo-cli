@@ -9,7 +9,9 @@ public class PhotoExifParserIntegrationTests
 		{ TestImagesPathHelper.ExifIfd0DirectoryHasNoDateTimeTag.FilePath, null },
 		{ TestImagesPathHelper.DontHaveExifSubIdfAndExifIfd0Directory.FilePath, null },
 		{ TestImagesPathHelper.HasCoordinateAndDateJPEGDirectory.FilePath, TestImagesPathHelper.HasCoordinateAndDateJPEGDirectory.PhotoTakenDate },
-		{ TestImagesPathHelper.HasCoordinateAndDateHeicDirectory.FilePath, TestImagesPathHelper.HasCoordinateAndDateHeicDirectory.PhotoTakenDate }
+		{ TestImagesPathHelper.HasCoordinateAndDateHeicDirectory.FilePath, TestImagesPathHelper.HasCoordinateAndDateHeicDirectory.PhotoTakenDate },
+		{ TestImagesPathHelper.MultipleExifSubIfdDirectories.FilePath, TestImagesPathHelper.MultipleExifSubIfdDirectories.PhotoTakenDate },
+		{ TestImagesPathHelper.MultipleExifIfd0Directories.FilePath, TestImagesPathHelper.MultipleExifIfd0Directories.PhotoTakenDate }
 	};
 
 	public static TheoryData<string, Coordinate?> PhotosWithGpsDataWithExpectedCoordinate = new()
@@ -18,7 +20,8 @@ public class PhotoExifParserIntegrationTests
 		{ TestImagesPathHelper.HasGpsDirectoryButNotHaveCoordinate.FilePath, null },
 		{ TestImagesPathHelper.HasNoGpsCoordinateDirectory.FilePath, null },
 		{ TestImagesPathHelper.HasCoordinateAndDateJPEGDirectory.FilePath, TestImagesPathHelper.HasCoordinateAndDateJPEGDirectory.PhotoTakenCoordinate },
-		{ TestImagesPathHelper.HasCoordinateAndDateHeicDirectory.FilePath, TestImagesPathHelper.HasCoordinateAndDateHeicDirectory.PhotoTakenCoordinate}
+		{ TestImagesPathHelper.HasCoordinateAndDateHeicDirectory.FilePath, TestImagesPathHelper.HasCoordinateAndDateHeicDirectory.PhotoTakenCoordinate},
+		{ TestImagesPathHelper.MultipleGpsDirectories.FilePath, TestImagesPathHelper.MultipleGpsDirectories.PhotoTakenCoordinate }
 	};
 
 	private readonly IExifParserService _sut;

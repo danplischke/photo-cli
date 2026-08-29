@@ -98,6 +98,24 @@ public static class TestImagesPathHelper
 		public static readonly Coordinate PhotoTakenCoordinate = new(Math.Round(47.502391666666668, CoordinatePrecision), Math.Round(19.034752777777779, CoordinatePrecision));
 	}
 
+	public static class MultipleExifSubIfdDirectories
+	{
+		public static readonly string FilePath = ExifImage("MultipleExifDirectories-DateTimeOnSecondDirectory.jpg");
+		public static readonly DateTime PhotoTakenDate = new(2004, 8, 31, 19, 52, 58);
+	}
+
+	public static class MultipleExifIfd0Directories
+	{
+		public static readonly string FilePath = ExifImage("MultipleExifIfd0Directories-DateTimeOnSecondDirectory.jpg");
+		public static readonly DateTime PhotoTakenDate = new(2008, 7, 31, 10, 50, 0);
+	}
+
+	public static class MultipleGpsDirectories
+	{
+		public static readonly string FilePath = ExifImage("MultipleGpsDirectories-CoordinateOnSecondDirectory.jpg");
+		public static readonly Coordinate PhotoTakenCoordinate = new(Math.Round(43.46744833333334, CoordinatePrecision), Math.Round(11.885126666663888, CoordinatePrecision));
+	}
+
 	public static class HasCoordinateAndDateHeicDirectory
 	{
 		public static readonly string FilePath = ExifImage("Exif-HasCoordinateAndDate.HEIC");

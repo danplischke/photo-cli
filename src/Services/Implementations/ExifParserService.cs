@@ -69,9 +69,11 @@ public class ExifParserService : IExifParserService
 
 	private Coordinate? ParseCoordinate(IEnumerable<Directory> fileDataDirectories, string filePath)
 	{
-		var gpsDirectory = fileDataDirectories.OfType<GpsDirectory>().SingleOrDefault();
-		if (gpsDirectory != null && gpsDirectory.TryGetGeoLocation(out var geoLocation))
-			return new Coordinate(Math.Round(geoLocation.Latitude, _coordinatePrecision), Math.Round(geoLocation.Longitude, _coordinatePrecision));
+		foreach (var gpsDirectory in fileDataDirectories.OfType<GpsDirectory>())
+		{
+			if (gpsDirectory.TryGetGeoLocation(out var geoLocation))
+				return new Coordinate(Math.Round(geoLocation.Latitude, _coordinatePrecision), Math.Round(geoLocation.Longitude, _coordinatePrecision));
+		}
 
 		_logger.LogWarningWithPath("No coordinate found on `Gps` directory", filePath);
 		return null;
@@ -80,17 +82,20 @@ public class ExifParserService : IExifParserService
 	private DateTime? ParseExifSubIfdDirectory(IEnumerable<Directory> fileDataDirectories, string filePath)
 	{
 		_logger.LogDebug("First looking for `ExifSubIfd` directory for {FilePath}", filePath);
-		var exifSubIfdDirectory = fileDataDirectories.OfType<ExifSubIfdDirectory>().SingleOrDefault();
-		if (exifSubIfdDirectory == null)
+		var exifSubIfdDirectories = fileDataDirectories.OfType<ExifSubIfdDirectory>().ToList();
+		if (exifSubIfdDirectories.Count == 0)
 		{
 			_logger.LogDebug("No `ExifSubIfd` directory found on {FilePath}", filePath);
 			return null;
 		}
 
-		if (exifSubIfdDirectory.TryGetDateTime(ExifDirectoryBase.TagDateTimeOriginal, out var parsedDateTime))
-			return parsedDateTime;
-		if (exifSubIfdDirectory.TryGetDateTime(ExifDirectoryBase.TagDateTimeDigitized, out parsedDateTime))
-			return parsedDateTime;
+		foreach (var exifSubIfdDirectory in exifSubIfdDirectories)
+		{
+			if (exifSubIfdDirectory.TryGetDateTime(ExifDirectoryBase.TagDateTimeOriginal, out var parsedDateTime))
+				return parsedDateTime;
+			if (exifSubIfdDirectory.TryGetDateTime(ExifDirectoryBase.TagDateTimeDigitized, out parsedDateTime))
+				return parsedDateTime;
+		}
 
 		_logger.LogDebug("No datetime found on tags `TagDateTimeOriginal`, `TagDateTimeDigitized` in {FilePath}", filePath);
 		return null;
@@ -99,15 +104,18 @@ public class ExifParserService : IExifParserService
 	private DateTime? ParseExifIfd0Directory(IEnumerable<Directory> fileDataDirectories, string filePath)
 	{
 		_logger.LogDebug("Alternatively looking for `ExifIfd0` directory for {FilePath}", filePath);
-		var exifSubIfdDirectory = fileDataDirectories.OfType<ExifIfd0Directory>().SingleOrDefault();
-		if (exifSubIfdDirectory == null)
+		var exifIfd0Directories = fileDataDirectories.OfType<ExifIfd0Directory>().ToList();
+		if (exifIfd0Directories.Count == 0)
 		{
 			_logger.LogDebug("No `ExifIfd0` directory found on {FilePath}", filePath);
 			return null;
 		}
 
-		if (exifSubIfdDirectory.TryGetDateTime(ExifDirectoryBase.TagDateTime, out var parsedDateTime))
-			return parsedDateTime;
+		foreach (var exifIfd0Directory in exifIfd0Directories)
+		{
+			if (exifIfd0Directory.TryGetDateTime(ExifDirectoryBase.TagDateTime, out var parsedDateTime))
+				return parsedDateTime;
+		}
 
 		_logger.LogDebug("No datetime found on tag `TagDateTime` in {FilePath}", filePath);
 		return null;
